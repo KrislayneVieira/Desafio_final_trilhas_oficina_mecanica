@@ -1,0 +1,391 @@
+{
+  "info": {
+    "name": "Oficina Mecanica - API Ordens (Grupo 08)",
+    "description": "Colecao de requisicoes da Entrega 1. Antes de usar, suba o servidor com python manage.py runserver. A variavel base_url ja vem como http://127.0.0.1:8000/api",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "CRUD",
+      "item": [
+        {
+          "name": "Listar ordens (GET 200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/ordens/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ordens"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Criar ordem (POST 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ordens/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ordens"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente_nome\": \"Joao Silva\",\n  \"placa\": \"ABC1D23\",\n  \"descricao_problema\": \"Barulho estranho no motor\",\n  \"valor_estimado\": \"350.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Detalhar ordem (GET 200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/ordens/1/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ordens",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Substituir ordem (PUT 200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ordens/1/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ordens",
+                "1"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente_nome\": \"Joao Silva\",\n  \"placa\": \"ABC1D23\",\n  \"descricao_problema\": \"Barulho no motor e troca de oleo\",\n  \"valor_estimado\": \"480.00\",\n  \"status\": \"em_andamento\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Alterar parcialmente (PATCH 200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ordens/1/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ordens",
+                "1"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor_estimado\": \"520.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Remover ordem (DELETE 204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/ordens/1/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ordens",
+                "1"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Filtros e extras",
+      "item": [
+        {
+          "name": "Filtrar por status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/ordens/?status=aberta",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ordens"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "aberta"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Filtrar por placa",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/ordens/?placa=ABC1D23",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ordens"
+              ],
+              "query": [
+                {
+                  "key": "placa",
+                  "value": "ABC1D23"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Filtrar por status e placa",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/ordens/?status=aberta&placa=ABC1D23",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ordens"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "aberta"
+                },
+                {
+                  "key": "placa",
+                  "value": "ABC1D23"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Buscar (search)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/ordens/?search=motor",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ordens"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "motor"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ordenar por valor (ordering)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/ordens/?ordering=-valor_estimado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ordens"
+              ],
+              "query": [
+                {
+                  "key": "ordering",
+                  "value": "-valor_estimado"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Acao extra e rota auxiliar",
+      "item": [
+        {
+          "name": "Concluir ordem (POST 200)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/ordens/1/concluir/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ordens",
+                "1",
+                "concluir"
+              ]
+            },
+            "description": "Retorna 400 se a ordem estiver cancelada."
+          }
+        },
+        {
+          "name": "Resumo (GET 200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/ordens/resumo/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ordens",
+                "resumo"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Erros",
+      "item": [
+        {
+          "name": "400 - dados invalidos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ordens/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ordens"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente_nome\": \"Ana\",\n  \"placa\": \"AAA1A11\",\n  \"descricao_problema\": \"curta\",\n  \"valor_estimado\": \"-5\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "404 - id inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/ordens/999/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ordens",
+                "999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "405 - verbo nao permitido",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/ordens/resumo/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ordens",
+                "resumo"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
