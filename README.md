@@ -164,15 +164,13 @@ Os prints dos testes no Postman estão em `docs/prints/`.
 
 ## Equipe — Grupo 08
 
-| Papel |
-|---|---|
 | Líder |
-|---|---|
-| KRISLAYNE RAWANE SILVA VIEIRA |
+|:---:|
+| **Krislayne Rawane Silva Vieira** |
 
-| Integrantes|
-|------|-----|
-| LEONARDO FONTELES VASCONCELOS |
-| GERSIAN MARCUS SILVA DA SILVA |
-| LUIS EDUARDO SILVA SOARES |
-| PEDRO VINICIUS RODRIGUES MONTEIRO |
+| Integrantes |
+|:---:|
+| Leonardo Fonteles Vasconcelos |
+| Gersian Marcus Silva da Silva |
+| Luis Eduardo Silva Soares |
+| Pedro Vinicius Rodrigues Monteiro |
