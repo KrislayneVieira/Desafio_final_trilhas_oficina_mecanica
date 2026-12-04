@@ -140,9 +140,12 @@ Importe o arquivo `docs/colecao/oficina.postman_collection.json` no Postman. A v
 
 ## Prints
 
-Os prints dos testes no Postman estão em `docs/prints/`.
+Capturas de tela da API rodando localmente. 
 
-[Listar ordens](docs/prints/01-listar.png) -->
+Tela das Ordens Criadas
+<img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/2a0d71f8-c7d7-476d-b7f9-a0a706a2e634" />
+
+Todos os arquivos estão em docs/colecao/prints.
 
 ## Estrutura do projeto
 
