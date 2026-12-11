@@ -1,6 +1,7 @@
 from django.db.models import Count, Sum
 from rest_framework import status, viewsets
 from rest_framework.decorators import action, api_view
+from rest_framework.exceptions import ValidationError
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.response import Response
 
@@ -11,6 +12,16 @@ from .serializers import (
     ServicoSerializer,
     VeiculoSerializer,
 )
+
+
+def ler_id(request, nome):
+    """Le um parametro de id da URL (?cliente=1). Se nao for numero, devolve 400."""
+    valor = request.query_params.get(nome)
+    if valor is None or valor == "":
+        return None
+    if not valor.isdigit():
+        raise ValidationError({nome: "Informe um id numérico."})
+    return int(valor)
 
 
 class ClienteViewSet(viewsets.ModelViewSet):
@@ -27,6 +38,13 @@ class VeiculoViewSet(viewsets.ModelViewSet):
     filter_backends = [SearchFilter, OrderingFilter]
     search_fields = ["placa", "marca", "modelo"]
     ordering_fields = ["placa", "ano"]
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        cliente = ler_id(self.request, "cliente")
+        if cliente is not None:
+            queryset = queryset.filter(cliente_id=cliente)
+        return queryset
 
 
 class ServicoViewSet(viewsets.ModelViewSet):
@@ -56,6 +74,16 @@ class OrdemViewSet(viewsets.ModelViewSet):
             queryset = queryset.filter(status=status_param)
         if placa:
             queryset = queryset.filter(veiculo__placa__iexact=placa)
+        # Filtros pelos relacionamentos
+        veiculo = ler_id(self.request, "veiculo")
+        cliente = ler_id(self.request, "cliente")
+        servico = ler_id(self.request, "servico")
+        if veiculo is not None:
+            queryset = queryset.filter(veiculo_id=veiculo)
+        if cliente is not None:
+            queryset = queryset.filter(veiculo__cliente_id=cliente)
+        if servico is not None:
+            queryset = queryset.filter(servicos__id=servico)
         return queryset
 
     @action(detail=True, methods=["post"])
