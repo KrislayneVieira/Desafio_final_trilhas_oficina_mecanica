@@ -1,4 +1,5 @@
 from django.db.models import Count, Sum
+from django.db.models.deletion import ProtectedError
 from rest_framework import status, viewsets
 from rest_framework.decorators import action, api_view
 from rest_framework.exceptions import ValidationError
@@ -24,20 +25,41 @@ def ler_id(request, nome):
     return int(valor)
 
 
-class ClienteViewSet(viewsets.ModelViewSet):
+class ProtegidoMixin:
+    """Apagar um registro que esta em uso (on_delete=PROTECT) gera
+    ProtectedError. Aqui ele vira 409 com mensagem clara, e nao 500."""
+
+    mensagem_em_uso = "Não é possível apagar: o registro está em uso."
+
+    def destroy(self, request, *args, **kwargs):
+        try:
+            return super().destroy(request, *args, **kwargs)
+        except ProtectedError:
+            return Response(
+                {"erro": self.mensagem_em_uso}, status=status.HTTP_409_CONFLICT
+            )
+
+
+class ClienteViewSet(ProtegidoMixin, viewsets.ModelViewSet):
     queryset = Cliente.objects.all()
     serializer_class = ClienteSerializer
     filter_backends = [SearchFilter, OrderingFilter]
     search_fields = ["nome", "cpf", "email"]
     ordering_fields = ["nome"]
+    mensagem_em_uso = (
+        "Não é possível apagar o cliente: ele possui veículos cadastrados."
+    )
 
 
-class VeiculoViewSet(viewsets.ModelViewSet):
+class VeiculoViewSet(ProtegidoMixin, viewsets.ModelViewSet):
     queryset = Veiculo.objects.select_related("cliente")
     serializer_class = VeiculoSerializer
     filter_backends = [SearchFilter, OrderingFilter]
     search_fields = ["placa", "marca", "modelo"]
     ordering_fields = ["placa", "ano"]
+    mensagem_em_uso = (
+        "Não é possível apagar o veículo: ele possui ordens de serviço."
+    )
 
     def get_queryset(self):
         queryset = super().get_queryset()
@@ -47,12 +69,15 @@ class VeiculoViewSet(viewsets.ModelViewSet):
         return queryset
 
 
-class ServicoViewSet(viewsets.ModelViewSet):
+class ServicoViewSet(ProtegidoMixin, viewsets.ModelViewSet):
     queryset = Servico.objects.all()
     serializer_class = ServicoSerializer
     filter_backends = [SearchFilter, OrderingFilter]
     search_fields = ["nome", "descricao"]
     ordering_fields = ["nome", "valor_padrao"]
+    mensagem_em_uso = (
+        "Não é possível apagar o serviço: ele já foi usado em ordens de serviço."
+    )
 
 
 class OrdemViewSet(viewsets.ModelViewSet):
