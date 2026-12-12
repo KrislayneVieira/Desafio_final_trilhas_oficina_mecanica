@@ -1,179 +1,116 @@
-# Oficina Mecânica — API de Ordens de Serviço (Grupo 08)
+# Oficina Mecânica - API de Ordens de Serviço
 
-API REST para gerenciar ordens de serviço de uma oficina mecânica, feita com **Django** e **Django REST Framework**.
+**Projeto Final BackEnd - Entrega 2 - Grupo 08 - Tema 08: Oficina Mecânica**
 
-## Tecnologias
+**Integrantes:**
+- Krislayne (Líder / Integrador)
+- Pedro (Modelagem)
+- Leonardo (API)
+- Luis (Qualidade)
+- Gersian (Documentação)
 
-- Python 3
-- Django 6.1.3
-- Django REST Framework 3.18.3
-- SQLite (banco padrão do Django)
+## Descrição do problema
 
-## Como rodar o projeto
+Uma oficina mecânica abre uma ordem de serviço para cada carro que recebe. Nesta entrega, o banco
+passou a ser MySQL 8.0 rodando em Docker. A oficina cadastra clientes e seus veículos, mantém um
+catálogo de serviços, e cada ordem aponta para um veículo e lista os serviços executados.
+
+## Como instalar e rodar
 
 ```bash
-# 1. Clonar o repositório
-git clone <https://github.com/KrislayneVieira/Desafio_final_trilhas_oficina_mecanica.gitURL_DO_REPOSITORIO>
-cd Desafio_final_trilhas_oficina_mecanica
-
-# 2. Criar e ativar o ambiente virtual
+git clone <URL-DO-REPOSITORIO>
+cd <pasta-do-projeto>
+cp .env.example .env              # Windows (cmd): copy .env.example .env
+# edite o .env e troque as senhas (MYSQL_PASSWORD e DB_PASSWORD devem ser iguais)
+docker compose up -d              # aguarde o status "healthy" em: docker compose ps
 python -m venv venv
-source venv/bin/activate        # Linux/Mac
-venv\Scripts\activate           # Windows
-
-# 3. Instalar as dependências
+venv\Scripts\activate             # Windows. No Mac/Linux: source venv/bin/activate
 pip install -r requirements.txt
-
-# 4. Criar o banco de dados
 python manage.py migrate
-
-# 5. (Opcional) Criar um superusuário para o /admin
 python manage.py createsuperuser
-
-# 6. Subir o servidor
 python manage.py runserver
 ```
 
-A API fica em `http://127.0.0.1:8000/api/` e o painel admin em `http://127.0.0.1:8000/admin/`.
+- API: http://127.0.0.1:8000/api/
+- Admin: http://127.0.0.1:8000/admin/
+- Testes: `python manage.py test`
 
-## Modelo de dados — `Ordem`
+## Modelo de dados
 
-| Campo | Tipo | Observação |
+| Entidade | Campos | Único |
 |---|---|---|
-| `id` | inteiro | gerado automaticamente |
-| `cliente_nome` | texto (até 100) | obrigatório |
-| `placa` | texto (até 8) | obrigatório |
-| `descricao_problema` | texto | mínimo de 10 caracteres |
-| `valor_estimado` | decimal (10,2) | não pode ser negativo |
-| `status` | texto | `aberta` (padrão), `em_andamento`, `concluida`, `cancelada` |
-| `data_abertura` | data/hora | gerada automaticamente |
+| **Cliente** | nome, cpf, telefone, email | `cpf` |
+| **Veiculo** | placa, marca, modelo, ano, cor, cliente (FK) | `placa` |
+| **Servico** | nome, descricao, valor_padrao, ativo | `nome` |
+| **Ordem** | veiculo (FK), servicos (N:N), descricao_problema, valor_estimado, status, data | - |
+| **OrdemServico** | ordem (FK), servico (FK), valor_cobrado | `(ordem, servico)` |
 
-As ordens são listadas da mais recente para a mais antiga.
+| Relacionamento | Tipo | on_delete | Motivo |
+|---|---|---|---|
+| `Veiculo.cliente` para Cliente | 1:N | PROTECT | Não apagar cliente com veículos |
+| `Ordem.veiculo` para Veiculo | 1:N | PROTECT | Preservar o histórico do veículo |
+| `OrdemServico.ordem` para Ordem | 1:N | CASCADE | Itens só existem dentro da ordem |
+| `OrdemServico.servico` para Servico | 1:N | PROTECT | Não apagar serviço já cobrado |
+
+`Ordem` e `Servico` formam uma relação N:N pela tabela `OrdemServico`.
+
+## Diagrama ER
+
+```mermaid
+erDiagram
+    CLIENTE ||--o{ VEICULO : possui
+    VEICULO ||--o{ ORDEM : recebe
+    ORDEM ||--o{ ORDEM_SERVICO : contem
+    SERVICO ||--o{ ORDEM_SERVICO : "e usado em"
+```
 
 ## Endpoints
 
-Base: `http://127.0.0.1:8000/api`
-
-| Método | Rota | Descrição | Sucesso |
+| Verbo | Rota | Descrição | Status |
 |---|---|---|---|
-| GET | `/ordens/` | Lista as ordens (paginada, 10 por página) | 200 |
-| POST | `/ordens/` | Cria uma ordem | 201 |
-| GET | `/ordens/{id}/` | Detalha uma ordem | 200 |
-| PUT | `/ordens/{id}/` | Substitui a ordem inteira | 200 |
-| PATCH | `/ordens/{id}/` | Altera campos específicos | 200 |
-| DELETE | `/ordens/{id}/` | Remove a ordem | 204 |
-| POST | `/ordens/{id}/concluir/` | Marca a ordem como concluída | 200 |
-| GET | `/ordens/resumo/` | Total de ordens, total por status e soma dos valores estimados | 200 |
+| GET, POST | `/api/clientes/` | Listar e criar clientes | 200, 201 |
+| GET, PUT, PATCH, DELETE | `/api/clientes/<id>/` | Detalhar, substituir, alterar, remover | 200, 204 |
+| GET, POST | `/api/veiculos/` | Listar e criar veículos | 200, 201 |
+| GET, PUT, PATCH, DELETE | `/api/veiculos/<id>/` | Detalhar, substituir, alterar, remover | 200, 204 |
+| GET, POST | `/api/servicos/` | Listar e criar serviços | 200, 201 |
+| GET, PUT, PATCH, DELETE | `/api/servicos/<id>/` | Detalhar, substituir, alterar, remover | 200, 204 |
+| GET, POST | `/api/ordens/` | Listar e criar ordens | 200, 201 |
+| GET, PUT, PATCH, DELETE | `/api/ordens/<id>/` | Detalhar, substituir, alterar, remover | 200, 204 |
+| POST | `/api/ordens/<id>/concluir/` | Concluir (ordem cancelada retorna 400) | 200 |
+| GET | `/api/ordens/resumo/` | Resumo por status e serviços mais usados | 200 |
 
-### Filtros, busca e ordenação (na listagem)
+Filtros em `/api/ordens/`: `?status=`, `?placa=`, `?veiculo=`, `?cliente=`, `?servico=`.
 
-| Parâmetro | Exemplo | O que faz |
-|---|---|---|
-| `status` | `/ordens/?status=aberta` | Filtra pelo status |
-| `placa` | `/ordens/?placa=ABC1D23` | Filtra pela placa (sem diferenciar maiúsculas/minúsculas) |
-| `search` | `/ordens/?search=motor` | Busca em nome do cliente, placa e descrição |
-| `ordering` | `/ordens/?ordering=-valor_estimado` | Ordena por `data_abertura` ou `valor_estimado` (`-` = decrescente) |
-| `page` | `/ordens/?page=2` | Navega entre as páginas |
-
-Os filtros podem ser combinados, por exemplo `/ordens/?status=aberta&placa=ABC1D23`.
-
-## Exemplos
-
-**Criar uma ordem** — `POST /api/ordens/`
+## Exemplo: POST `/api/ordens/`
 
 ```json
 {
-  "cliente_nome": "Joao Silva",
-  "placa": "ABC1D23",
+  "veiculo": 1,
+  "servicos": [1, 2],
   "descricao_problema": "Barulho estranho no motor",
   "valor_estimado": "350.00"
 }
 ```
 
-**Resposta (201)**
+Resposta (201):
 
 ```json
 {
   "id": 1,
-  "cliente_nome": "Joao Silva",
+  "veiculo": 1,
   "placa": "ABC1D23",
+  "cliente_nome": "Joao Silva",
+  "servicos": [2, 1],
   "descricao_problema": "Barulho estranho no motor",
   "valor_estimado": "350.00",
   "status": "aberta",
-  "data_abertura": "2026-12-02T19:30:00-03:00"
+  "data_abertura": "2026-12-09T14:15:41.007756-03:00"
 }
 ```
 
-**Concluir uma ordem** — `POST /api/ordens/1/concluir/` devolve a ordem com `"status": "concluida"`.
+## Erros
 
-**Resumo** — `GET /api/ordens/resumo/`
-
-```json
-{
-  "total_ordens": 3,
-  "por_status": { "aberta": 1, "em_andamento": 1, "concluida": 1, "cancelada": 0 },
-  "valor_estimado_total": "1250.00"
-}
-```
-
-## Regras de validação e erros
-
-| Situação | Código |
-|---|---|
-| `valor_estimado` negativo | 400 |
-| `descricao_problema` com menos de 10 caracteres | 400 |
-| Concluir uma ordem cancelada | 400 (`{"erro": "Ordem cancelada nao pode ser concluida."}`) |
-| ID inexistente | 404 |
-| Verbo não permitido (ex.: `DELETE /ordens/resumo/`) | 405 |
-
-## Testes automatizados
-
-```bash
-python manage.py test
-```
-
-Os testes (`ordens/tests.py`) cobrem listagem, criação, validações, detalhe 404, PUT/PATCH, DELETE, filtros, ação `concluir`, erro 405 e `resumo`.
-
-## Coleção do Postman
-
-Importe o arquivo `docs/colecao/oficina.postman_collection.json` no Postman. A variável `base_url` já vem como `http://127.0.0.1:8000/api`. A coleção tem as pastas **CRUD**, **Filtros e extras**, **Ação extra e rota auxiliar** e **Erros**.
-
-## Prints
-
-Capturas de tela da API rodando localmente. 
-
-Tela das Ordens Criadas
-<img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/2a0d71f8-c7d7-476d-b7f9-a0a706a2e634" />
-
-Todos os arquivos estão em docs/colecao/prints.
-
-## Estrutura do projeto
-
-```
-├── manage.py
-├── requirements.txt
-├── config/            # configurações do Django (settings, urls)
-├── ordens/            # app principal
-│   ├── models.py
-│   ├── serializers.py
-│   ├── views.py
-│   ├── urls.py
-│   ├── admin.py
-│   └── tests.py
-└── docs/
-    ├── colecao/       # coleção do Postman
-    └── prints/        # capturas de tela
-```
-
-## Equipe — Grupo 08
-
-| Líder |
-|:---:|
-| **Krislayne Rawane Silva Vieira** |
-
-| Integrantes |
-|:---:|
-| Leonardo Fonteles Vasconcelos |
-| Gersian Marcus Silva da Silva |
-| Luis Eduardo Silva Soares |
-| Pedro Vinicius Rodrigues Monteiro |
+- **400**: dados inválidos, ou id de veículo/serviço inexistente
+- **404**: id inexistente
+- **405**: verbo não permitido
+- **409**: apagar um registro que está em uso (ex.: cliente com veículos)
