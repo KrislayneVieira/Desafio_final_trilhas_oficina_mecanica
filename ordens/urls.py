@@ -6,6 +6,7 @@ from .views import (
     OrdemViewSet,
     ServicoViewSet,
     VeiculoViewSet,
+    opcoes,
     resumo,
 )
 
@@ -16,6 +17,7 @@ router.register("servicos", ServicoViewSet, basename="servico")
 router.register("ordens", OrdemViewSet, basename="ordem")
 
 urlpatterns = [
+    path("opcoes/", opcoes, name="opcoes"),
     # IMPORTANTE: "resumo/" vem ANTES do router. Senao o router interpreta
     # "resumo" como um <id> em /api/ordens/<id>/ e devolve 404.
     path("ordens/resumo/", resumo, name="ordens-resumo"),

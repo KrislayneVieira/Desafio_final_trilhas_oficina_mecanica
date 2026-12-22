@@ -16,23 +16,60 @@ class Cliente(models.Model):
     
 
 class Veiculo(models.Model):
+    class Marca(models.TextChoices):
+        FIAT = "fiat", "Fiat"
+        VOLKSWAGEN = "volkswagen", "Volkswagen"
+        CHEVROLET = "chevrolet", "Chevrolet"
+        FORD = "ford", "Ford"
+        TOYOTA = "toyota", "Toyota"
+        HONDA = "honda", "Honda"
+        HYUNDAI = "hyundai", "Hyundai"
+        RENAULT = "renault", "Renault"
+        JEEP = "jeep", "Jeep"
+        NISSAN = "nissan", "Nissan"
+        OUTRA = "outra", "Outra"
+
+    class Cor(models.TextChoices):
+        BRANCO = "branco", "Branco"
+        PRETO = "preto", "Preto"
+        PRATA = "prata", "Prata"
+        CINZA = "cinza", "Cinza"
+        VERMELHO = "vermelho", "Vermelho"
+        AZUL = "azul", "Azul"
+        VERDE = "verde", "Verde"
+        AMARELO = "amarelo", "Amarelo"
+        OUTRA = "outra", "Outra"
+
     placa = models.CharField(max_length=8, unique=True)
-    marca = models.CharField(max_length=50)
-    modelo = models.CharField(max_length=50)
-    ano = models.PositiveSmallIntegerField()
-    cor = models.CharField(max_length=30)
+    # Lista de opcoes. Se escolher "Outra", escreve o nome em marca_outra.
+    marca = models.CharField(max_length=40, choices=Marca.choices)
+    marca_outra = models.CharField(max_length=40, blank=True)
+    modelo = models.CharField(max_length=60)
+    ano = models.PositiveIntegerField()
+    cor = models.CharField(max_length=30, choices=Cor.choices)
+    cor_outra = models.CharField(max_length=30, blank=True)
     cliente = models.ForeignKey(
-        Cliente,
-        on_delete=models.PROTECT,
-        related_name='veiculos',
+        Cliente, on_delete=models.PROTECT, related_name="veiculos"
     )
 
     class Meta:
-        ordering = ['placa']
+        ordering = ["placa"]
+
+    @property
+    def marca_nome(self):
+        """Nome da marca para mostrar: o digitado (se 'Outra') ou o da lista."""
+        if self.marca == self.Marca.OUTRA:
+            return self.marca_outra
+        return self.get_marca_display()
+
+    @property
+    def cor_nome(self):
+        if self.cor == self.Cor.OUTRA:
+            return self.cor_outra
+        return self.get_cor_display()
 
     def __str__(self):
-        return '{} - {} {}'.format(self.placa, self.marca, self.modelo)
-    
+        return f"{self.placa} - {self.marca_nome} {self.modelo}"
 
 
 class Servico(models.Model):
