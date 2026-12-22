@@ -21,9 +21,16 @@ class ClienteSerializer(serializers.ModelSerializer):
 
 
 class VeiculoSerializer(serializers.ModelSerializer):
+    # Somente leitura: o nome pronto para mostrar (da lista ou digitado).
+    marca_nome = serializers.CharField(read_only=True)
+    cor_nome = serializers.CharField(read_only=True)
+
     class Meta:
         model = Veiculo
-        fields = ["id", "placa", "marca", "modelo", "ano", "cor", "cliente"]
+        fields = [
+            "id", "placa", "marca", "marca_outra", "marca_nome", "modelo",
+            "ano", "cor", "cor_outra", "cor_nome", "cliente",
+        ]
         read_only_fields = ["id"]
 
     def validate_placa(self, placa):
@@ -38,6 +45,24 @@ class VeiculoSerializer(serializers.ModelSerializer):
         if ano < 1900 or ano > date.today().year + 1:
             raise serializers.ValidationError("Informe um ano de fabricação válido.")
         return ano
+
+    def validate(self, dados):
+        # Regra da opcao "Outra": so quem escolhe "outra" escreve o nome.
+        # Funciona tambem no PATCH (usa o valor atual se o campo nao foi enviado).
+        for campo, rotulo in (("marca", "marca"), ("cor", "cor")):
+            extra = f"{campo}_outra"
+            escolhida = dados.get(campo, getattr(self.instance, campo, None))
+            texto = dados.get(extra, getattr(self.instance, extra, "")) or ""
+            texto = texto.strip()
+            if escolhida == "outra":
+                if not texto:
+                    raise serializers.ValidationError(
+                        {extra: f"Você escolheu 'Outra': informe qual é a {rotulo}."}
+                    )
+                dados[extra] = texto
+            else:
+                dados[extra] = ""  # nao e "outra": limpa o texto
+        return dados
 
 
 class ServicoSerializer(serializers.ModelSerializer):

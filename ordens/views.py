@@ -66,8 +66,10 @@ class VeiculoViewSet(ProtegidoMixin, viewsets.ModelViewSet):
         cliente = ler_id(self.request, "cliente")
         if cliente is not None:
             queryset = queryset.filter(cliente_id=cliente)
+        marca = self.request.query_params.get("marca")
+        if marca:
+            queryset = queryset.filter(marca=marca)
         return queryset
-
 
 class ServicoViewSet(ProtegidoMixin, viewsets.ModelViewSet):
     queryset = Servico.objects.all()
@@ -146,5 +148,21 @@ def resumo(request):
                 {"servico": linha["servico__nome"], "total": linha["total"]}
                 for linha in mais_usados
             ],
+        }
+    )
+
+def _opcoes(choices):
+    return [{"valor": valor, "nome": nome} for valor, nome in choices]
+
+
+@api_view(["GET"])
+def opcoes(request):
+    """Listas de opções para montar os campos de seleção (marca, cor, status)."""
+    return Response(
+        {
+            "marcas": _opcoes(Veiculo.Marca.choices),
+            "cores": _opcoes(Veiculo.Cor.choices),
+            "status_ordem": _opcoes(Ordem.Status.choices),
+            "observacao": "Escolhendo 'outra' em marca ou cor, informe o nome em marca_outra ou cor_outra.",
         }
     )

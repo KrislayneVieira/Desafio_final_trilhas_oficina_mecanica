@@ -13,8 +13,8 @@ class BaseTest(APITestCase):
             telefone="98999990000", email="joao@email.com",
         )
         self.veiculo = Veiculo.objects.create(
-            placa="ABC1D23", marca="Fiat", modelo="Uno",
-            ano=2015, cor="Prata", cliente=self.cliente,
+            placa="ABC1D23", marca="fiat", modelo="Uno",
+            ano=2015, cor="prata", cliente=self.cliente,
         )
         self.servico = Servico.objects.create(
             nome="Troca de oleo", descricao="Oleo e filtro",
@@ -134,8 +134,8 @@ class FiltrosTest(BaseTest):
             telefone="98988880000", email="maria@email.com",
         )
         outro_veiculo = Veiculo.objects.create(
-            placa="XYZ9K88", marca="VW", modelo="Gol",
-            ano=2012, cor="Preto", cliente=outro_cliente,
+            placa="XYZ9K88", marca="volkswagem", modelo="Gol",
+            ano=2012, cor="preto", cliente=outro_cliente,
         )
         self.outra = Ordem.objects.create(
             veiculo=outro_veiculo, descricao_problema="Freio com ruido ao frear",
@@ -228,18 +228,18 @@ class NovasEntidadesTest(BaseTest):
         self.assertEqual(self.client.post("/api/clientes/", dados, format="json").status_code, 400)
 
     def test_veiculo_cliente_inexistente_400(self):
-        dados = {"placa": "AAA1A11", "marca": "Ford", "modelo": "Ka", "ano": 2020, "cor": "Azul", "cliente": 9999}
+        dados = {"placa": "AAA1A11", "marca": "ford", "modelo": "Ka", "ano": 2020, "cor": "azul", "cliente": 9999}
         r = self.client.post("/api/veiculos/", dados, format="json")
         self.assertEqual(r.status_code, 400)
 
     def test_veiculo_placa_vira_maiuscula(self):
-        dados = {"placa": "aaa1a11", "marca": "Ford", "modelo": "Ka", "ano": 2020, "cor": "Azul", "cliente": self.cliente.pk}
+        dados = {"placa": "aaa1a11", "marca": "ford", "modelo": "Ka", "ano": 2020, "cor": "azul", "cliente": self.cliente.pk}
         r = self.client.post("/api/veiculos/", dados, format="json")
         self.assertEqual(r.status_code, 201)
         self.assertEqual(r.data["placa"], "AAA1A11")
 
     def test_veiculo_ano_invalido_400(self):
-        dados = {"placa": "AAA1A11", "marca": "Ford", "modelo": "Ka", "ano": 1800, "cor": "Azul", "cliente": self.cliente.pk}
+        dados = {"placa": "AAA1A11", "marca": "ford", "modelo": "Ka", "ano": 1800, "cor": "azul", "cliente": self.cliente.pk}
         self.assertEqual(self.client.post("/api/veiculos/", dados, format="json").status_code, 400)
 
     def test_servico_valor_negativo_400(self):
@@ -259,3 +259,73 @@ class ResumoTest(BaseTest):
 
     def test_resumo_post_405(self):
         self.assertEqual(self.client.post("/api/ordens/resumo/").status_code, 405)
+
+class OpcoesTest(BaseTest):
+    def dados_veiculo(self, **extra):
+        dados = {"placa": "AAA1A11", "marca": "ford", "modelo": "Ka", "ano": 2020,
+                 "cor": "azul", "cliente": self.cliente.pk}
+        dados.update(extra)
+        return dados
+
+    def test_lista_de_opcoes(self):
+        r = self.client.get("/api/opcoes/")
+        self.assertEqual(r.status_code, 200)
+        valores = [m["valor"] for m in r.data["marcas"]]
+        self.assertIn("fiat", valores)
+        self.assertIn("outra", valores)
+        self.assertIn("azul", [c["valor"] for c in r.data["cores"]])
+
+    def test_marca_da_lista_mostra_nome_bonito(self):
+        r = self.client.post("/api/veiculos/", self.dados_veiculo(marca="volkswagen"), format="json")
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(r.data["marca_nome"], "Volkswagen")
+        self.assertEqual(r.data["cor_nome"], "Azul")
+
+    def test_marca_fora_da_lista_400(self):
+        r = self.client.post("/api/veiculos/", self.dados_veiculo(marca="Lamborghini"), format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("marca", r.data)
+
+    def test_marca_outra_sem_texto_400(self):
+        r = self.client.post("/api/veiculos/", self.dados_veiculo(marca="outra"), format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("marca_outra", r.data)
+
+    def test_marca_outra_com_texto_201(self):
+        r = self.client.post(
+            "/api/veiculos/", self.dados_veiculo(marca="outra", marca_outra="Lada"), format="json"
+        )
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(r.data["marca_nome"], "Lada")
+
+    def test_cor_outra_com_texto_201(self):
+        r = self.client.post(
+            "/api/veiculos/", self.dados_veiculo(cor="outra", cor_outra="Roxo"), format="json"
+        )
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(r.data["cor_nome"], "Roxo")
+
+    def test_texto_ignorado_quando_nao_e_outra(self):
+        r = self.client.post(
+            "/api/veiculos/", self.dados_veiculo(marca="ford", marca_outra="Lixo"), format="json"
+        )
+        self.assertEqual(r.data["marca_outra"], "")
+
+    def test_patch_de_outra_para_lista_limpa_texto(self):
+        r = self.client.post(
+            "/api/veiculos/", self.dados_veiculo(marca="outra", marca_outra="Lada"), format="json"
+        )
+        r = self.client.patch(f"/api/veiculos/{r.data['id']}/", {"marca": "fiat"}, format="json")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data["marca_nome"], "Fiat")
+        self.assertEqual(r.data["marca_outra"], "")
+
+    def test_patch_para_outra_exige_texto(self):
+        r = self.client.patch(f"/api/veiculos/{self.veiculo.pk}/", {"marca": "outra"}, format="json")
+        self.assertEqual(r.status_code, 400)
+
+    def test_filtro_por_marca(self):
+        r = self.client.get("/api/veiculos/?marca=fiat")
+        self.assertEqual(r.data["count"], 1)
+        r = self.client.get("/api/veiculos/?marca=ford")
+        self.assertEqual(r.data["count"], 0)

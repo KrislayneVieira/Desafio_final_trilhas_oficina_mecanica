@@ -22,10 +22,9 @@ class ClienteAdmin(admin.ModelAdmin):
 
 @admin.register(Veiculo)
 class VeiculoAdmin(admin.ModelAdmin):
-    list_display = ('id', 'placa', 'marca', 'modelo', 'ano', 'cor', 'cliente')
-    list_filter = ('marca', 'ano')
-    search_fields = ('placa', 'marca', 'modelo', 'cliente__nome')
-
+    list_display = ["id", "placa", "marca_nome", "modelo", "ano", "cor_nome", "cliente"]
+    list_filter = ["marca", "cor", "ano"]
+    search_fields = ["placa", "marca_outra", "modelo", "cliente__nome"]
 
 @admin.register(Servico)
 class ServicoAdmin(admin.ModelAdmin):
